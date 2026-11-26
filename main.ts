@@ -4,7 +4,7 @@
 // AI coding agent might type at 3am after a long night of fixing its own
 // bugs. Node 22+, standard library only; no network, no randomness.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const OUT_DIR = process.env.OUTPUT_DIR ?? "/output";
@@ -30,4 +30,10 @@ function gate(text) {
 const entry = gate(LINE);
 mkdirSync(dirname(OUT_FILE), { recursive: true });
 writeFileSync(OUT_FILE, entry, "utf8");
+
+// Read it back and prove the file on disk is exactly the gated line:
+// byte-identical, single line, no trailing newline.
+const onDisk = readFileSync(OUT_FILE, "utf8");
+if (onDisk !== entry) throw new Error("output file does not match the gated entry");
+if (onDisk.endsWith("\n")) throw new Error("output must not end with a newline");
 console.log(`wrote ${entry.length} characters to ${OUT_FILE}`);
